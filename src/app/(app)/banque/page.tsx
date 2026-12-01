@@ -8,17 +8,13 @@ import { eur, fmtDate, round2 } from '@/lib/format';
 import type { BankTx, LedgerRow } from '@/lib/types';
 
 export default async function Banque({ searchParams }: { searchParams: Promise<{ vue?: string }> }) {
-  const { supabase, profile } = await requireMember();
-  const { fy } = await getCurrentFY();
-  const sp = await searchParams;
-  const settings = await getSettings();
+  const [{ supabase, profile }, { fy }, sp, settings] = await Promise.all([requireMember(), getCurrentFY(), searchParams, getSettings()]);
   const write = canWrite(profile.role);
-  const [txRes, bankLines, accounts, third] = await Promise.all([
+  const [txRes, bankLines, accounts, third, events] = await Promise.all([
     supabase.from('bank_transactions').select('*').order('tx_date', { ascending: false }).order('imported_at', { ascending: false }).limit(1000),
     supabase.from('v_ledger').select('*').eq('account_number', '512').eq('status', 'validee').limit(3000),
-    getAccounts(), getThirdParties(),
+    getAccounts(), getThirdParties(), fy ? getEvents(fy.id) : Promise.resolve([]),
   ]);
-  const events = fy ? await getEvents(fy.id) : [];
   const txs = ((txRes.data ?? []) as BankTx[]).map((t) => ({ ...t, amount: Number(t.amount) }));
   const lines = ((bankLines.data ?? []) as LedgerRow[]).map((l) => ({ ...l, debit: Number(l.debit), credit: Number(l.credit) }));
   const matchedLineIds = new Set(txs.map((t) => t.matched_line_id).filter(Boolean));

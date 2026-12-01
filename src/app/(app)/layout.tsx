@@ -1,6 +1,7 @@
 import { requireMember, getCurrentFY, getSettings } from '@/lib/auth';
 import { Sidebar, MobileNav } from '@/components/Sidebar';
 import { FYSelect } from '@/components/FYSelect';
+import { LiveRefresh } from '@/components/LiveRefresh';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,6 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <div className="no-print flex flex-wrap items-center justify-between gap-3 px-6 pt-6 md:px-10">
           <p className="text-sm text-ink-soft">Bonjour <span className="font-medium text-ink">{first}</span></p>
           <div className="flex items-center gap-3">
+            <LiveRefresh />
             {fy?.closed && <span className="badge-mute">Exercice clôturé : lecture seule</span>}
             <FYSelect years={all} current={fy?.id ?? null} />
           </div>

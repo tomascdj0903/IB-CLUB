@@ -1,7 +1,9 @@
-import { createServerClient, type CookieOptions } from '@supabase/ssr';
+import { cache } from 'react';
+import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
-export async function createClient() {
+/** Un seul client Supabase par requête (partagé entre layout, page et helpers). */
+export const createClient = cache(async () => {
   const cookieStore = await cookies();
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -11,7 +13,7 @@ export async function createClient() {
         getAll() {
           return cookieStore.getAll();
         },
-        setAll(list: { name: string; value: string; options: CookieOptions }[]) {
+        setAll(list) {
           try {
             list.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
           } catch {
@@ -21,4 +23,4 @@ export async function createClient() {
       },
     },
   );
-}
+});

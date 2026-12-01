@@ -11,16 +11,14 @@ export default async function Dashboard() {
   const { fy } = await getCurrentFY();
   if (!fy) return <Notice tone="warn">Aucun exercice n'existe encore. Crée-en un dans « Exercices ».</Notice>;
 
-  const [rows, budget, events, accounts, settings] = await Promise.all([
+  const [rows, budget, events, accounts, settings, drafts, missing, unmatched, claims] = await Promise.all([
     loadLedger(fy.id), getBudget(fy.id), getEvents(fy.id), getAccounts(false), getSettings(),
-  ]);
-  const acc = accMap(accounts);
-  const [drafts, missing, unmatched, claims] = await Promise.all([
     supabase.from('entries').select('id', { count: 'exact', head: true }).eq('fiscal_year_id', fy.id).eq('status', 'brouillon'),
     supabase.from('v_entries').select('id', { count: 'exact', head: true }).eq('fiscal_year_id', fy.id).eq('status', 'validee').eq('has_expense', true).eq('docs', 0),
     supabase.from('bank_transactions').select('id', { count: 'exact', head: true }).is('matched_line_id', null),
     supabase.from('expense_claims').select('id,status', { count: 'exact' }).in('status', ['soumise', 'validee']),
   ]);
+  const acc = accMap(accounts);
 
   const cash = cashBalance(rows);
   const is = incomeStatement(rows);
