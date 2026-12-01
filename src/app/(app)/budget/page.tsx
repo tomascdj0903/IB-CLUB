@@ -3,7 +3,7 @@ import { accMap, getAccounts, getBudget, getEvents } from '@/lib/data';
 import { budgetTotals, eventResults, plannedSeries } from '@/lib/reports';
 import { PageHeader, Stat, Notice, Amount } from '@/components/ui';
 import { ActionButton, ActionForm, Submit } from '@/components/Forms';
-import { deleteBudgetLine, saveBudgetLine } from '@/app/actions';
+import { deleteBudgetLine, saveBudgetLine, updateBudgetLine } from '@/app/actions';
 import { TreasuryChart, LegendDot } from '@/components/charts';
 import { cashSeries } from '@/lib/reports';
 import { eur, fmtDate, today } from '@/lib/format';
@@ -51,9 +51,25 @@ export default async function BudgetPage() {
                 <tbody>{g.lines.map((b) => {
                   const a = acc.get(b.account_id);
                   return (
-                    <tr key={b.id} className="border-b border-slate-50 last:border-0">
+                    <tr key={b.id} className="border-b border-slate-50 align-top last:border-0">
                       <td className="td w-28 text-ink-faint">{fmtDate(b.planned_date)}</td>
-                      <td className="td">{b.label} <span className="ml-1 font-mono text-xs text-ink-faint">{a?.number}</span></td>
+                      <td className="td">
+                        {b.label} <span className="ml-1 font-mono text-xs text-ink-faint">{a?.number}</span>
+                        {write && (
+                          <details className="mt-2">
+                            <summary className="cursor-pointer text-xs font-medium text-brand-700 hover:underline">Modifier</summary>
+                            <ActionForm action={updateBudgetLine} className="mt-3 grid gap-3 rounded-2xl bg-slate-50 p-4 sm:grid-cols-6">
+                              <input type="hidden" name="id" value={b.id} />
+                              <div className="sm:col-span-3"><label className="label">Libellé</label><input name="label" defaultValue={b.label ?? ''} className="input" /></div>
+                              <div><label className="label">Montant (€)</label><input name="amount" required inputMode="decimal" defaultValue={String(b.amount).replace('.', ',')} className="input" /></div>
+                              <div className="sm:col-span-2"><label className="label">Date prévue</label><input type="date" name="planned_date" defaultValue={b.planned_date ?? ''} min={fy.start_date} max={fy.end_date} className="input" /></div>
+                              <div className="sm:col-span-3"><label className="label">Catégorie</label><select name="account" required defaultValue={a?.number} className="input">{catAccounts.map((c) => <option key={c.id} value={c.number}>{c.number} · {c.label}</option>)}</select></div>
+                              <div className="sm:col-span-3"><label className="label">Événement</label><select name="event_id" defaultValue={b.event_id ?? ''} className="input"><option value="">Hors événement</option>{events.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}</select></div>
+                              <div className="sm:col-span-6"><Submit className="btn-primary btn-sm">Enregistrer</Submit></div>
+                            </ActionForm>
+                          </details>
+                        )}
+                      </td>
                       <td className="td"><span className={a?.class === 7 ? 'badge-ok' : 'badge-mute'}>{a?.class === 7 ? 'Recette' : 'Dépense'}</span></td>
                       <td className="td num">{eur(b.amount)}</td>
                       <td className="td w-24 text-right">{write && <ActionButton action={deleteBudgetLine} label="Retirer" hidden={{ id: b.id }} />}</td>

@@ -43,7 +43,7 @@ export async function getCurrentFY() {
 export async function getSettings() {
   const supabase = await createClient();
   const { data } = await supabase.from('settings').select('*').eq('id', 1).single();
-  return (data ?? { association_name: 'Association', validation_threshold: 200, bank_opening_balance: 0, rna: null, address: null, bank_name: null }) as Settings;
+  return (data ?? { association_name: 'Association', validation_threshold: 200, bank_opening_balance: 0, rna: null, siret: null, address: null, bank_name: null }) as Settings;
 }
 
 /** Charge tout le grand livre validé d'un exercice (quelques milliers de lignes au maximum). */

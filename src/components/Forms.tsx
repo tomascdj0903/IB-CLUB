@@ -24,8 +24,8 @@ export function ActionForm({
   return (
     <form ref={ref} action={formAction} className={className}>
       {children}
-      {state?.error && <p className="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">{state.error}</p>}
-      {state?.ok && state.message && <p className="mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{state.message}</p>}
+      {state?.error && <p className="col-span-full mt-3 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">{state.error}</p>}
+      {state?.ok && state.message && <p className="col-span-full mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{state.message}</p>}
     </form>
   );
 }

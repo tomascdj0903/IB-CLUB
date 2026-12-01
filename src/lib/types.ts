@@ -6,7 +6,7 @@ export interface Account { id: string; number: string; label: string; class: num
 export interface ThirdParty { id: string; name: string; kind: string; email: string | null; notes: string | null }
 export interface EventRow { id: string; fiscal_year_id: string; code: string; name: string; event_date: string | null; hosted_by_bde: boolean; notes: string | null }
 export interface BudgetLine { id: string; fiscal_year_id: string; event_id: string | null; account_id: string; label: string | null; amount: number; planned_date: string | null }
-export interface Settings { association_name: string; rna: string | null; address: string | null; bank_name: string | null; validation_threshold: number; bank_opening_balance: number }
+export interface Settings { association_name: string; rna: string | null; siret?: string | null; address: string | null; bank_name: string | null; validation_threshold: number; bank_opening_balance: number }
 
 export interface LedgerRow {
   line_id: string; entry_id: string; fiscal_year_id: string; entry_number: number | null;

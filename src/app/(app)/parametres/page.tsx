@@ -21,6 +21,7 @@ export default async function Parametres() {
         <ActionForm action={updateSettings} className="grid gap-4 sm:grid-cols-2">
           <div><label className="label">Nom</label><input name="association_name" defaultValue={settings.association_name} disabled={!write} className="input" /></div>
           <div><label className="label">N° RNA</label><input name="rna" defaultValue={settings.rna ?? ''} disabled={!write} className="input" /></div>
+          <div><label className="label">N° SIRET</label><input name="siret" defaultValue={settings.siret ?? ''} disabled={!write} className="input" /></div>
           <div className="sm:col-span-2"><label className="label">Adresse du siège</label><input name="address" defaultValue={settings.address ?? ''} disabled={!write} className="input" /></div>
           <div><label className="label">Banque</label><input name="bank_name" defaultValue={settings.bank_name ?? ''} disabled={!write} className="input" /></div>
           <div><label className="label">Solde d'ouverture du compte (€)</label><input name="bank_opening_balance" defaultValue={String(settings.bank_opening_balance)} disabled={!write} className="input" /></div>

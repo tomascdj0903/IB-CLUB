@@ -221,6 +221,22 @@ export async function saveBudgetLine(_: ActionState, fd: FormData): Promise<Acti
   return { ok: true, message: 'Ligne de budget ajoutée.' };
 }
 
+export async function updateBudgetLine(_: ActionState, fd: FormData): Promise<ActionState> {
+  const supabase = await createClient();
+  const amount = parseAmount(fd.get('amount'));
+  if (!(amount >= 0)) return fail('Montant invalide.');
+  const { data: acc } = await supabase.from('accounts').select('id').eq('number', str(fd, 'account')).single();
+  if (!acc) return fail('Compte introuvable.');
+  const { data, error } = await supabase.from('budget_lines').update({
+    event_id: orNull(str(fd, 'event_id')), account_id: acc.id,
+    label: orNull(str(fd, 'label')), amount, planned_date: orNull(str(fd, 'planned_date')),
+  }).eq('id', str(fd, 'id')).select('id');
+  if (error) return fail(error.message);
+  if (!data || data.length === 0) return fail('Modification refusée (droits insuffisants).');
+  refresh();
+  return { ok: true, message: 'Ligne modifiée.' };
+}
+
 export async function deleteBudgetLine(_: ActionState, fd: FormData): Promise<ActionState> {
   const supabase = await createClient();
   const { error } = await supabase.from('budget_lines').delete().eq('id', str(fd, 'id'));
@@ -387,7 +403,7 @@ export async function adjustStock(_: ActionState, fd: FormData): Promise<ActionS
 export async function updateSettings(_: ActionState, fd: FormData): Promise<ActionState> {
   const supabase = await createClient();
   const { error } = await supabase.from('settings').update({
-    association_name: str(fd, 'association_name'), rna: orNull(str(fd, 'rna')), address: orNull(str(fd, 'address')),
+    association_name: str(fd, 'association_name'), rna: orNull(str(fd, 'rna')), siret: orNull(str(fd, 'siret')), address: orNull(str(fd, 'address')),
     bank_name: orNull(str(fd, 'bank_name')), validation_threshold: parseAmount(fd.get('validation_threshold')) || 200,
     bank_opening_balance: parseAmount(fd.get('bank_opening_balance')) || 0,
   }).eq('id', 1);
