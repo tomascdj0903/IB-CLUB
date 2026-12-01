@@ -17,7 +17,7 @@ export async function requireMember() {
   return { ...ctx, profile: ctx.profile as Profile };
 }
 
-export const canWrite = (role: Role) => role === 'tresorier';
+export const canWrite = (role: Role) => role === 'tresorier' || role === 'president';
 export const canApprove = (role: Role) => role === 'tresorier' || role === 'president';
 
 export async function getFiscalYears() {

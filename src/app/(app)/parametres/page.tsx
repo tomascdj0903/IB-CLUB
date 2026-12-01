@@ -4,7 +4,7 @@ import { ActionForm, Submit } from '@/components/Forms';
 import { updateRole, updateSettings } from '@/app/actions';
 import type { Profile } from '@/lib/types';
 
-const ROLES = [['tresorier', 'Trésorier (tous les droits)'], ['president', 'Présidence (valide les notes de frais)'], ['secretaire', 'Secrétariat (lecture, notes de frais)'], ['lecteur', 'Lecture seule'], ['en_attente', 'Accès refusé']];
+const ROLES = [['tresorier', 'Trésorier (tous les droits)'], ['president', 'Présidence (tous les droits + validation des notes de frais)'], ['secretaire', 'Secrétariat (lecture, notes de frais)'], ['lecteur', 'Lecture seule'], ['en_attente', 'Accès refusé']];
 
 export default async function Parametres() {
   const { supabase, profile } = await requireMember();
