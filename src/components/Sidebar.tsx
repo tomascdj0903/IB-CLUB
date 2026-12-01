@@ -34,21 +34,21 @@ export function Sidebar({ role, name, assoc }: { role: Role; name: string; assoc
   const initials = name.split(/\s+/).map((w) => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || '?';
   return (
     <aside className="sticky top-0 hidden h-screen w-[17rem] shrink-0 flex-col bg-night px-4 py-6 text-[#d9cfc6] md:flex">
-      <Link href="/" className="mb-8 flex items-center gap-3 px-2">
+      <Link href="/" className="mb-6 flex items-center gap-3 px-2">
         <Logo size={40} />
         <div className="leading-tight">
           <div className="font-display text-[15px] font-semibold text-white">{assoc}</div>
           <div className="text-xs text-[#a3968b]">Trésorerie de l'asso</div>
         </div>
       </Link>
-      <nav className="flex-1 space-y-6 overflow-y-auto">
+      <nav className="sidebar-scroll -mr-2 flex-1 space-y-5 overflow-y-auto pr-1">
         {groups.map((g) => (
           <div key={g.title}>
             <div className="mb-1.5 px-3 text-[11px] font-medium text-[#8a7d72]">{g.title}</div>
             <div className="space-y-0.5">
               {g.items.map((it) => (
                 <Link key={it.href} href={it.href}
-                  className={`flex items-center gap-3 rounded-2xl px-3 py-2 text-sm transition ${active(it.href) ? 'bg-brand-300 font-semibold text-ink shadow-glow' : 'hover:bg-night-soft hover:text-white'}`}>
+                  className={`flex items-center gap-3 rounded-2xl px-3 py-[7px] text-sm transition ${active(it.href) ? 'bg-brand-300 font-semibold text-ink shadow-glow' : 'hover:bg-night-soft hover:text-white'}`}>
                   <Icon name={it.icon} /> {it.label}
                 </Link>
               ))}

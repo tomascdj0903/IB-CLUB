@@ -39,3 +39,27 @@
   main { padding: 0 !important; margin: 0 !important; }
   .card { box-shadow: none; border-color: #ddd; border-radius: 8px; break-inside: avoid; }
 }
+
+/* Barres de défilement personnalisées.
+   Chrome/Edge (y compris Windows) : pseudo-éléments -webkit-, sans flèches.
+   Firefox : propriétés standard, uniquement là où -webkit- n'existe pas
+   (sinon Chrome ignorerait le style -webkit-). */
+.sidebar-scroll { scrollbar-gutter: stable; }
+.sidebar-scroll::-webkit-scrollbar { width: 6px; }
+.sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+.sidebar-scroll::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+.sidebar-scroll::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }
+.sidebar-scroll:hover::-webkit-scrollbar-thumb { background: #4a3f37; }
+.sidebar-scroll::-webkit-scrollbar-thumb:hover { background: #ffbd80; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d6cabf; border-radius: 999px; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: #ffa557; background-clip: padding-box; }
+
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-width: thin; scrollbar-color: #d6cabf transparent; }
+  .sidebar-scroll { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+  .sidebar-scroll:hover { scrollbar-color: #4a3f37 transparent; }
+}
