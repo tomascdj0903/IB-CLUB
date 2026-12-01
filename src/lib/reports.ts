@@ -46,11 +46,11 @@ export function cashBalance(rows: LedgerRow[], upTo?: string) {
 
 export interface SeriesPoint { date: string; balance: number }
 
-export function cashSeries(rows: LedgerRow[], start: string): SeriesPoint[] {
+export function cashSeries(rows: LedgerRow[], start: string, opening = 0): SeriesPoint[] {
   const byDate = new Map<string, number>();
   for (const r of rows) if (isCashAccount(r.account_number)) byDate.set(r.entry_date, (byDate.get(r.entry_date) ?? 0) + r.debit - r.credit);
-  let bal = 0;
-  const pts: SeriesPoint[] = [{ date: start, balance: 0 }];
+  let bal = round2(opening);
+  const pts: SeriesPoint[] = [{ date: start, balance: bal }];
   for (const d of [...byDate.keys()].sort()) {
     bal = round2(bal + (byDate.get(d) ?? 0));
     pts.push({ date: d, balance: bal });
@@ -60,7 +60,7 @@ export function cashSeries(rows: LedgerRow[], start: string): SeriesPoint[] {
 
 type AccInfo = Pick<Account, 'number' | 'label' | 'class'>;
 
-export function plannedSeries(budget: BudgetLine[], acc: Map<string, AccInfo>, start: string): SeriesPoint[] {
+export function plannedSeries(budget: BudgetLine[], acc: Map<string, AccInfo>, start: string, opening = 0): SeriesPoint[] {
   const byDate = new Map<string, number>();
   for (const b of budget) {
     if (!b.planned_date) continue;
@@ -69,8 +69,30 @@ export function plannedSeries(budget: BudgetLine[], acc: Map<string, AccInfo>, s
     const d = a.class === 7 ? Number(b.amount) : a.class === 6 ? -Number(b.amount) : 0;
     byDate.set(b.planned_date, (byDate.get(b.planned_date) ?? 0) + d);
   }
-  let bal = 0;
-  const pts: SeriesPoint[] = [{ date: start, balance: 0 }];
+  let bal = round2(opening);
+  const pts: SeriesPoint[] = [{ date: start, balance: bal }];
+  for (const d of [...byDate.keys()].sort()) {
+    bal = round2(bal + (byDate.get(d) ?? 0));
+    pts.push({ date: d, balance: bal });
+  }
+  return pts;
+}
+
+/**
+ * Projection : part du solde RÉEL du jour, puis ajoute seulement les lignes de budget à venir
+ * (date postérieure à aujourd'hui). Se recalcule à chaque écriture validée.
+ */
+export function projectionSeries(budget: BudgetLine[], acc: Map<string, AccInfo>, todayDate: string, realToday: number): SeriesPoint[] {
+  const byDate = new Map<string, number>();
+  for (const b of budget) {
+    if (!b.planned_date || b.planned_date <= todayDate) continue;
+    const a = acc.get(b.account_id);
+    if (!a) continue;
+    const d = a.class === 7 ? Number(b.amount) : a.class === 6 ? -Number(b.amount) : 0;
+    byDate.set(b.planned_date, (byDate.get(b.planned_date) ?? 0) + d);
+  }
+  let bal = round2(realToday);
+  const pts: SeriesPoint[] = [{ date: todayDate, balance: bal }];
   for (const d of [...byDate.keys()].sort()) {
     bal = round2(bal + (byDate.get(d) ?? 0));
     pts.push({ date: d, balance: bal });

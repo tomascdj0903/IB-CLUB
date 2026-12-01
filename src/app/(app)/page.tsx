@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { getCurrentFY, getSettings, loadLedger, requireMember } from '@/lib/auth';
 import { accMap, getAccounts, getBudget, getEvents } from '@/lib/data';
-import { budgetTotals, cashBalance, cashSeries, eventResults, incomeStatement, plannedSeries } from '@/lib/reports';
+import { budgetTotals, cashBalance, cashSeries, eventResults, incomeStatement, projectionSeries, seriesAt } from '@/lib/reports';
+import { TreasuryPanel } from '@/components/TreasuryPanel';
 import { PageHeader, Stat, Notice, Amount } from '@/components/ui';
 import { TreasuryChart, LegendDot, BudgetBars } from '@/components/charts';
 import { eur, fmtDate, today } from '@/lib/format';
@@ -20,19 +21,19 @@ export default async function Dashboard() {
   ]);
   const acc = accMap(accounts);
 
-  const cash = cashBalance(rows);
+  const opening = Number(settings.bank_opening_balance) || 0;
+  const cash = Math.round((opening + cashBalance(rows)) * 100) / 100;
   const is = incomeStatement(rows);
   const bt = budgetTotals(budget, acc);
-  const actual = cashSeries(rows, fy.start_date);
-  const planned = plannedSeries(budget, acc, fy.start_date);
-  const minPlanned = Math.min(0, ...planned.map((p) => p.balance));
   const results = eventResults(events, budget, rows, acc);
   const withBudget = results.filter((r) => r.budget.charges + r.budget.produits > 0);
   const t = today();
+  const projection = projectionSeries(budget, acc, t, seriesAt(cashSeries(rows, fy.start_date, opening), t));
+  const minPlanned = Math.min(0, ...projection.map((p) => p.balance));
   const upcoming = events.filter((e) => e.event_date && e.event_date >= t).slice(0, 4);
 
   const alerts: { tone: 'warn' | 'bad' | 'info'; text: string; href: string }[] = [];
-  if (minPlanned < 0) alerts.push({ tone: 'bad', text: `Trésorerie prévue négative jusqu'à ${eur(minPlanned)} : prévoir un apport de départ.`, href: '/budget' });
+  if (minPlanned < 0) alerts.push({ tone: 'bad', text: `D'après le budget à venir, la trésorerie descendrait jusqu'à ${eur(minPlanned)} : prévoir un apport ou décaler des dépenses.`, href: '/budget' });
   if (cash < 0) alerts.push({ tone: 'bad', text: `Le solde banque + caisse est négatif (${eur(cash)}).`, href: '/banque' });
   if ((drafts.count ?? 0) > 0) alerts.push({ tone: 'warn', text: `${drafts.count} écriture(s) en brouillon à valider.`, href: '/ecritures?statut=brouillon' });
   if ((missing.count ?? 0) > 0) alerts.push({ tone: 'warn', text: `${missing.count} dépense(s) sans justificatif.`, href: '/ecritures?sans=justificatif' });
@@ -58,13 +59,7 @@ export default async function Dashboard() {
       )}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-5">
-        <section className="card card-pad lg:col-span-3">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2>Trésorerie : réel et prévu</h2>
-            <div className="flex gap-4"><LegendDot color="#e0721c" label="Réel" /><LegendDot color="#ffa557" label="Prévu (budget)" dashed /></div>
-          </div>
-          <TreasuryChart actual={actual} planned={planned} start={fy.start_date} end={fy.end_date} today={t} />
-        </section>
+        <div className="lg:col-span-3"><TreasuryPanel title="Trésorerie : réel et projection" rows={rows} budget={budget} acc={acc} start={fy.start_date} end={fy.end_date} opening={opening} /></div>
         <section className="card card-pad lg:col-span-2">
           <h2 className="mb-4">Dépenses : réel / budget par événement</h2>
           {withBudget.length === 0 ? <p className="text-sm text-ink-faint">Aucun budget par événement.</p> : (

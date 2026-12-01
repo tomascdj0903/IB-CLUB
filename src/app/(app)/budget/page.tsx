@@ -1,24 +1,25 @@
-import { requireMember, getCurrentFY, loadLedger, canWrite } from '@/lib/auth';
+import { requireMember, getCurrentFY, loadLedger, canWrite, getSettings } from '@/lib/auth';
 import { accMap, getAccounts, getBudget, getEvents } from '@/lib/data';
-import { budgetTotals, eventResults, plannedSeries } from '@/lib/reports';
+import { budgetTotals, eventResults } from '@/lib/reports';
 import { PageHeader, Stat, Notice, Amount } from '@/components/ui';
 import { ActionButton, ActionForm, Submit } from '@/components/Forms';
 import { deleteBudgetLine, saveBudgetLine, updateBudgetLine } from '@/app/actions';
-import { TreasuryChart, LegendDot } from '@/components/charts';
-import { cashSeries } from '@/lib/reports';
+import { TreasuryPanel } from '@/components/TreasuryPanel';
+import { cashSeries, projectionSeries, seriesAt } from '@/lib/reports';
 import { eur, fmtDate, today } from '@/lib/format';
 
 export default async function BudgetPage() {
-  const { profile } = await requireMember();
+  const [{ profile }, settings] = await Promise.all([requireMember(), getSettings()]);
   const { fy } = await getCurrentFY();
   if (!fy) return <Notice tone="warn">Aucun exercice.</Notice>;
   const [budget, events, accounts, rows] = await Promise.all([getBudget(fy.id), getEvents(fy.id), getAccounts(false), loadLedger(fy.id)]);
   const acc = accMap(accounts);
   const totals = budgetTotals(budget, acc);
   const results = eventResults(events, budget, rows, acc);
-  const planned = plannedSeries(budget, acc, fy.start_date);
-  const actual = cashSeries(rows, fy.start_date);
-  const low = planned.reduce((m, p) => (p.balance < m.balance ? p : m), { date: fy.start_date, balance: 0 });
+  const opening = Number(settings.bank_opening_balance) || 0;
+  const t = today();
+  const realNow = seriesAt(cashSeries(rows, fy.start_date, opening), t);
+  const low = projectionSeries(budget, acc, t, realNow).reduce((m, p) => (p.balance < m.balance ? p : m), { date: t, balance: realNow < 0 ? realNow : 0 });
   const write = canWrite(profile.role) && !fy.closed;
   const general = budget.filter((b) => !b.event_id);
   const catAccounts = accounts.filter((a) => a.active && (a.class === 6 || a.class === 7));
@@ -31,11 +32,8 @@ export default async function BudgetPage() {
         <Stat label="Dépenses prévues" value={eur(totals.charges)} />
         <Stat label="Résultat prévu" value={<Amount value={totals.net} signed />} tone={totals.net >= 0 ? 'good' : 'bad'} />
       </div>
-      {low.balance < 0 && <div className="mt-4"><Notice tone="bad">Avec un solde de départ à 0 €, la trésorerie prévue descend à {eur(low.balance)} le {fmtDate(low.date)}. Il faut un apport (avance du BDE, subvention) d'au moins {eur(-low.balance)}.</Notice></div>}
-      <section className="card card-pad mt-6">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2>Courbe de trésorerie</h2><div className="flex gap-4"><LegendDot color="#e0721c" label="Réel" /><LegendDot color="#ffa557" label="Prévu" dashed /></div></div>
-        <TreasuryChart actual={actual} planned={planned} start={fy.start_date} end={fy.end_date} today={today()} />
-      </section>
+      {low.balance < 0 && <div className="mt-4"><Notice tone="bad">En partant du solde réel d'aujourd'hui ({eur(realNow)}) et du budget à venir, la trésorerie descendrait à {eur(low.balance)} le {fmtDate(low.date)}. Il faut un apport (avance du BDE, subvention) d'au moins {eur(-low.balance)}.</Notice></div>}
+      <div className="mt-6"><TreasuryPanel title="Courbe de trésorerie" rows={rows} budget={budget} acc={acc} start={fy.start_date} end={fy.end_date} opening={opening} /></div>
 
       <div className="mt-6 space-y-4">
         {[...results.map((r) => ({ key: r.event.id, title: r.event.name, sub: r.event.event_date ? fmtDate(r.event.event_date) : 'Date à définir', bde: r.event.hosted_by_bde, r, lines: budget.filter((b) => b.event_id === r.event.id) })),

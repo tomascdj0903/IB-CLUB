@@ -10,9 +10,9 @@ function stepPath(pts: SeriesPoint[], x: (d: string) => number, y: (v: number) =
   return d;
 }
 
-export function TreasuryChart({ actual, planned, start, end, today }: { actual: SeriesPoint[]; planned: SeriesPoint[]; start: string; end: string; today?: string }) {
+export function TreasuryChart({ actual, planned, projection = [], start, end, today }: { actual: SeriesPoint[]; planned: SeriesPoint[]; projection?: SeriesPoint[]; start: string; end: string; today?: string }) {
   const W = 640, H = 260, L = 58, R = 14, T = 14, B = 30;
-  const all = [...actual, ...planned].map((p) => p.balance);
+  const all = [...actual, ...planned, ...projection].map((p) => p.balance);
   const min = Math.min(0, ...all), max = Math.max(0, ...all, 1);
   const rawStep = (max - min) / 4 || 100;
   const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
@@ -29,7 +29,10 @@ export function TreasuryChart({ actual, planned, start, end, today }: { actual: 
   const stepEvery = Math.ceil(months.length / 8);
   const lastActual = today && today <= end ? today : actual[actual.length - 1]?.date ?? start;
   const actualClipped = actual.filter((p) => p.date <= lastActual);
-  const minPlanned = planned.reduce((m, p) => (p.balance < m.balance ? p : m), planned[0] ?? { date: start, balance: 0 });
+  // Le creux signalé est celui de la projection (à venir), pas celui du plan de septembre.
+  const watch = projection.length ? projection : planned;
+  const minPlanned = watch.reduce((m, p) => (p.balance < m.balance ? p : m), watch[0] ?? { date: start, balance: 0 });
+  const lastPt = actualClipped[actualClipped.length - 1];
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Courbe de trésorerie réelle et prévisionnelle">
@@ -45,13 +48,20 @@ export function TreasuryChart({ actual, planned, start, end, today }: { actual: 
           {new Date(m + 'T00:00:00Z').toLocaleDateString('fr-FR', { month: 'short', timeZone: 'UTC' })}
         </text>
       ))}
-      <path d={stepPath(planned, x, y, end)} fill="none" stroke="#ffa557" strokeWidth="2" strokeDasharray="6 4" />
+      <path d={stepPath(planned, x, y, end)} fill="none" stroke="#e7dfd7" strokeWidth="1.5" strokeDasharray="3 4" />
+      {projection.length > 0 && <path d={stepPath(projection, x, y, end)} fill="none" stroke="#ffa557" strokeWidth="2.25" strokeDasharray="6 4" />}
       <path d={stepPath(actualClipped, x, y, lastActual)} fill="none" stroke="#e0721c" strokeWidth="2.75" />
+      {lastPt && today && today >= start && today <= end && (
+        <g>
+          <circle cx={x(lastActual)} cy={y(lastPt.balance)} r="5" fill="#e0721c" opacity="0.25"><animate attributeName="r" values="5;9;5" dur="2s" repeatCount="indefinite" /></circle>
+          <circle cx={x(lastActual)} cy={y(lastPt.balance)} r="4" fill="#e0721c" />
+        </g>
+      )}
       {today && today >= start && today <= end && <line x1={x(today)} x2={x(today)} y1={T} y2={H - B} stroke="#221c17" strokeDasharray="3 3" />}
       {minPlanned.balance < 0 && (
         <g>
           <circle cx={x(minPlanned.date)} cy={y(minPlanned.balance)} r="4" fill="#e11d48" />
-          <text x={x(minPlanned.date) + 8} y={y(minPlanned.balance) - 6} fontSize="11" fill="#e11d48">Creux prévu : {eur0(minPlanned.balance)}</text>
+          <text x={x(minPlanned.date) + 8} y={y(minPlanned.balance) - 6} fontSize="11" fill="#e11d48">Creux à venir : {eur0(minPlanned.balance)}</text>
         </g>
       )}
     </svg>
