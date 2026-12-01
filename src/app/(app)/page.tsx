@@ -43,9 +43,9 @@ export default async function Dashboard() {
 
   return (
     <>
-      <PageHeader title="Tableau de bord" subtitle={`Exercice ${fy.label} (${fmtDate(fy.start_date)} au ${fmtDate(fy.end_date)})`} />
+      <PageHeader title="Tableau de bord" subtitle={`Exercice ${fy.label}, du ${fmtDate(fy.start_date)} au ${fmtDate(fy.end_date)}`} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Trésorerie (banque + caisse)" value={eur(cash)} tone={cash < 0 ? 'bad' : 'neutral'} hint={`Solde d'ouverture ${eur(settings.bank_opening_balance)}`} />
+        <Stat highlight label="Trésorerie (banque + caisse)" value={eur(cash)} tone={cash < 0 ? 'bad' : 'neutral'} hint={`Solde d'ouverture ${eur(settings.bank_opening_balance)}`} />
         <Stat label="Résultat provisoire" value={<Amount value={is.resultat} signed />} hint={`${eur(is.totalProduits)} de recettes, ${eur(is.totalCharges)} de dépenses`} />
         <Stat label="Recettes prévues" value={eur(bt.produits)} hint={`Réalisé : ${eur(is.totalProduits)}`} />
         <Stat label="Dépenses prévues" value={eur(bt.charges)} hint={`Réalisé : ${eur(is.totalCharges)}`} />
@@ -63,7 +63,7 @@ export default async function Dashboard() {
         <section className="card card-pad lg:col-span-3">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2>Trésorerie : réel et prévu</h2>
-            <div className="flex gap-4"><LegendDot color="#2f3d99" label="Réel" /><LegendDot color="#a9b2d6" label="Prévu (budget)" dashed /></div>
+            <div className="flex gap-4"><LegendDot color="#e0721c" label="Réel" /><LegendDot color="#ffa557" label="Prévu (budget)" dashed /></div>
           </div>
           <TreasuryChart actual={actual} planned={planned} start={fy.start_date} end={fy.end_date} today={t} />
         </section>

@@ -33,7 +33,7 @@ export default async function BudgetPage() {
       </div>
       {low.balance < 0 && <div className="mt-4"><Notice tone="bad">Avec un solde de départ à 0 €, la trésorerie prévue descend à {eur(low.balance)} le {fmtDate(low.date)}. Il faut un apport (avance du BDE, subvention) d'au moins {eur(-low.balance)}.</Notice></div>}
       <section className="card card-pad mt-6">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2>Courbe de trésorerie</h2><div className="flex gap-4"><LegendDot color="#2f3d99" label="Réel" /><LegendDot color="#a9b2d6" label="Prévu" dashed /></div></div>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2>Courbe de trésorerie</h2><div className="flex gap-4"><LegendDot color="#e0721c" label="Réel" /><LegendDot color="#ffa557" label="Prévu" dashed /></div></div>
         <TreasuryChart actual={actual} planned={planned} start={fy.start_date} end={fy.end_date} today={today()} />
       </section>
 

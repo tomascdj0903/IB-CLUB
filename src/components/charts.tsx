@@ -35,19 +35,19 @@ export function TreasuryChart({ actual, planned, start, end, today }: { actual: 
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Courbe de trésorerie réelle et prévisionnelle">
       {yt.map((v, i) => (
         <g key={i}>
-          <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#e8eaf2" />
-          <text x={L - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fill="#8a92a6">{eur0(v)}</text>
+          <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#efe7df" />
+          <text x={L - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fill="#9c8f85">{eur0(v)}</text>
         </g>
       ))}
-      {min < 0 && <line x1={L} x2={W - R} y1={y(0)} y2={y(0)} stroke="#c9cee0" strokeDasharray="4 3" />}
+      {min < 0 && <line x1={L} x2={W - R} y1={y(0)} y2={y(0)} stroke="#d6cabf" strokeDasharray="4 3" />}
       {months.map((m, i) => i % stepEvery === 0 && (
-        <text key={m} x={x(m)} y={H - 8} fontSize="11" fill="#8a92a6" textAnchor="middle">
+        <text key={m} x={x(m)} y={H - 8} fontSize="11" fill="#9c8f85" textAnchor="middle">
           {new Date(m + 'T00:00:00Z').toLocaleDateString('fr-FR', { month: 'short', timeZone: 'UTC' })}
         </text>
       ))}
-      <path d={stepPath(planned, x, y, end)} fill="none" stroke="#a9b2d6" strokeWidth="2" strokeDasharray="6 4" />
-      <path d={stepPath(actualClipped, x, y, lastActual)} fill="none" stroke="#2f3d99" strokeWidth="2.5" />
-      {today && today >= start && today <= end && <line x1={x(today)} x2={x(today)} y1={T} y2={H - B} stroke="#f59e0b" strokeDasharray="3 3" />}
+      <path d={stepPath(planned, x, y, end)} fill="none" stroke="#ffa557" strokeWidth="2" strokeDasharray="6 4" />
+      <path d={stepPath(actualClipped, x, y, lastActual)} fill="none" stroke="#e0721c" strokeWidth="2.75" />
+      {today && today >= start && today <= end && <line x1={x(today)} x2={x(today)} y1={T} y2={H - B} stroke="#221c17" strokeDasharray="3 3" />}
       {minPlanned.balance < 0 && (
         <g>
           <circle cx={x(minPlanned.date)} cy={y(minPlanned.balance)} r="4" fill="#e11d48" />
@@ -76,7 +76,7 @@ export function BudgetBars({ rows }: { rows: { label: string; budget: number; ac
           <div className="mb-1 flex justify-between text-xs"><span className="font-medium">{r.label}</span><span className="tabular-nums text-ink-soft">{eur0(r.actual)} / {eur0(r.budget)}</span></div>
           <div className="relative h-2.5 rounded-full bg-slate-100">
             <div className="absolute inset-y-0 left-0 rounded-full bg-brand-200" style={{ width: `${(r.budget / max) * 100}%` }} />
-            <div className="absolute inset-y-0 left-0 rounded-full bg-brand-700" style={{ width: `${Math.min(100, (r.actual / max) * 100)}%` }} />
+            <div className="absolute inset-y-0 left-0 rounded-full bg-brand-500" style={{ width: `${Math.min(100, (r.actual / max) * 100)}%` }} />
           </div>
         </div>
       ))}

@@ -1,19 +1,32 @@
 import type { Config } from 'tailwindcss';
 
+// Palette IB Club : orange clair (couleur de l'asso) + neutres chauds.
 const config: Config = {
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
         brand: {
-          50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 500: '#4f63d2',
-          600: '#3b4cb8', 700: '#2f3d99', 800: '#26317a', 900: '#1c2559',
+          50: '#fff7ef', 100: '#ffecd9', 200: '#ffd7b0', 300: '#ffbd80', 400: '#ffa557',
+          500: '#ff7900', 600: '#e0721c', 700: '#b45614', 800: '#8c4212', 900: '#5c2d0e',
         },
-        ink: { DEFAULT: '#1a2033', soft: '#5b6478', faint: '#8a92a6' },
-        paper: '#f6f7fb',
+        // Neutres chauds à la place des gris bleutés
+        slate: {
+          50: '#faf7f4', 100: '#f3eee9', 200: '#e7dfd7', 300: '#d6cabf', 400: '#ab9d91',
+          500: '#85776c', 600: '#665a51', 700: '#4d433c', 800: '#342d28', 900: '#211c18',
+        },
+        ink: { DEFAULT: '#221c17', soft: '#6b5f56', faint: '#9c8f85' },
+        night: { DEFAULT: '#1d1814', soft: '#2a231e', line: '#3a312a' },
+        paper: '#fbf8f4',
       },
-      fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
-      boxShadow: { card: '0 1px 2px rgba(20,28,56,.05), 0 4px 16px rgba(20,28,56,.04)' },
+      fontFamily: {
+        sans: ['"Inter"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Bricolage Grotesque"', '"Inter"', 'ui-sans-serif', 'sans-serif'],
+      },
+      boxShadow: {
+        card: '0 1px 2px rgba(60,35,15,.05), 0 8px 24px -12px rgba(60,35,15,.12)',
+        glow: '0 10px 30px -10px rgba(248,140,52,.55)',
+      },
     },
   },
   plugins: [],

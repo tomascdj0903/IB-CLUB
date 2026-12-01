@@ -13,13 +13,14 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   );
 }
 
-export function Stat({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: ReactNode; tone?: 'good' | 'bad' | 'neutral' }) {
+export function Stat({ label, value, hint, tone, highlight = false }: { label: string; value: ReactNode; hint?: ReactNode; tone?: 'good' | 'bad' | 'neutral'; highlight?: boolean }) {
   const color = tone === 'good' ? 'text-emerald-700' : tone === 'bad' ? 'text-rose-700' : 'text-ink';
   return (
-    <div className="card card-pad">
-      <div className="text-xs font-medium uppercase tracking-wide text-ink-faint">{label}</div>
-      <div className={`mt-2 text-2xl font-semibold tabular-nums ${color}`}>{value}</div>
-      {hint && <div className="mt-1 text-xs text-ink-soft">{hint}</div>}
+    <div className={highlight ? 'relative overflow-hidden rounded-3xl bg-brand-300 p-6 shadow-glow' : 'card card-pad'}>
+      {highlight && <div className="absolute -bottom-16 -right-12 h-36 w-36 rounded-full bg-brand-400/50" />}
+      <div className={`relative text-sm ${highlight ? 'font-medium text-ink/80' : 'text-ink-soft'}`}>{label}</div>
+      <div className={`relative mt-2 font-display text-[1.9rem] font-semibold leading-none tabular-nums ${color}`}>{value}</div>
+      {hint && <div className={`relative mt-3 text-xs ${highlight ? 'text-ink/70' : 'text-ink-faint'}`}>{hint}</div>}
     </div>
   );
 }
@@ -29,8 +30,8 @@ export function Empty({ children }: { children: ReactNode }) {
 }
 
 export function Notice({ tone = 'info', children }: { tone?: 'info' | 'warn' | 'bad' | 'ok'; children: ReactNode }) {
-  const c = { info: 'bg-brand-50 text-brand-800 border-brand-100', warn: 'bg-amber-50 text-amber-900 border-amber-100', bad: 'bg-rose-50 text-rose-800 border-rose-100', ok: 'bg-emerald-50 text-emerald-800 border-emerald-100' }[tone];
-  return <div className={`rounded-xl border px-4 py-3 text-sm ${c}`}>{children}</div>;
+  const c = { info: 'bg-brand-50 text-brand-900 border-brand-200', warn: 'bg-amber-50 text-amber-900 border-amber-100', bad: 'bg-rose-50 text-rose-800 border-rose-100', ok: 'bg-emerald-50 text-emerald-800 border-emerald-100' }[tone];
+  return <div className={`rounded-2xl border px-4 py-3 text-sm ${c}`}>{children}</div>;
 }
 
 export function LinkButton({ href, children, primary = false }: { href: string; children: ReactNode; primary?: boolean }) {

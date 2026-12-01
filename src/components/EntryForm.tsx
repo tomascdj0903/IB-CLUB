@@ -200,7 +200,7 @@ export function EntryForm({ accounts, events, thirdParties, defaultDate, minDate
 
       {preview.length > 0 && (
         <div className="card card-pad">
-          <div className="mb-2 text-xs font-medium uppercase tracking-wide text-ink-faint">Écriture générée (partie double)</div>
+          <div className="mb-2 text-sm font-semibold text-ink-soft">Écriture générée (partie double)</div>
           <table className="w-full text-sm">
             <tbody>
               {preview.map((p, i) => (

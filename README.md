@@ -20,7 +20,7 @@ Webapp de comptabilité en partie double pour IB Club IAE Nice. Next.js (Vercel)
 ### 1. Supabase
 
 1. Créer un projet sur supabase.com (région Europe).
-2. SQL Editor : coller et exécuter, dans l'ordre, `supabase/001_schema.sql`, `supabase/002_seed.sql`, `supabase/003_storage.sql`.
+2. SQL Editor : coller et exécuter, dans l'ordre, `supabase/001_schema.sql`, `supabase/002_seed.sql`, `supabase/003_storage.sql`, `supabase/004_sans_confirmation.sql` (inscription sans e-mail de confirmation).
 3. Project Settings > API : noter `Project URL` et la clé `anon public`.
 4. Authentication > URL Configuration : Site URL = l'adresse Vercel (voir étape 2), et ajouter `https://TON-SITE.vercel.app/auth/callback` dans Redirect URLs.
 
